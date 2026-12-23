@@ -157,20 +157,32 @@ async def live_on(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "🔴 Starting YouTube Live..."
     )
 
-    command = [
-        "ffmpeg",
-        "-hide_banner",
-        "-loglevel", "error",
-        "-nostdin",
-        "-re",
-        "-stream_loop", "-1",
-        "-i", str(VIDEO_PATH),
-        "-c:v", "copy",
-        "-c:a", "aac",
-        "-b:a", "128k",
-        "-f", "flv",
-        f"{RTMP_URL}/{STREAM_KEY}"
-    ]
+command = [
+    "ffmpeg",
+    "-hide_banner",
+    "-loglevel", "error",
+    "-nostdin",
+
+    "-re",
+    "-stream_loop", "-1",
+    "-i", str(VIDEO_PATH),
+
+    # Video bitrate: 800 kbps
+    "-c:v", "libx264",
+    "-preset", "ultrafast",
+    "-b:v", "800k",
+    "-maxrate", "800k",
+    "-bufsize", "1600k",
+    "-pix_fmt", "yuv420p",
+    "-g", "60",
+
+    # Audio
+    "-c:a", "aac",
+    "-b:a", "128k",
+
+    "-f", "flv",
+    f"{RTMP_URL}/{STREAM_KEY}"
+]
 
     try:
         stream_process = await asyncio.create_subprocess_exec(
