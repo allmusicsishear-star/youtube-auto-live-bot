@@ -55,10 +55,9 @@ def download_drive_video(url):
         VIDEO_PATH.unlink()
 
     result = gdown.download(
-        url,
-        str(VIDEO_PATH),
-        quiet=True,
-        fuzzy=True
+    url=url,
+    output=str(VIDEO_PATH),
+    quiet=True
     )
 
     return (
