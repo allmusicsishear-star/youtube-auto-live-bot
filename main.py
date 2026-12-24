@@ -157,32 +157,29 @@ async def live_on(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "🔴 Starting YouTube Live..."
     )
 
-command = [
-    "ffmpeg",
-    "-hide_banner",
-    "-loglevel", "error",
-    "-nostdin",
+    command = [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel", "error",
+        "-nostdin",
+        "-re",
+        "-stream_loop", "-1",
+        "-i", str(VIDEO_PATH),
 
-    "-re",
-    "-stream_loop", "-1",
-    "-i", str(VIDEO_PATH),
+        "-c:v", "libx264",
+        "-preset", "ultrafast",
+        "-b:v", "6000k",
+        "-maxrate", "6000k",
+        "-bufsize", "12000k",
+        "-pix_fmt", "yuv420p",
+        "-g", "60",
 
-    # Video bitrate: 800 kbps
-    "-c:v", "libx264",
-    "-preset", "ultrafast",
-    "-b:v", "800k",
-    "-maxrate", "800k",
-    "-bufsize", "1600k",
-    "-pix_fmt", "yuv420p",
-    "-g", "60",
+        "-c:a", "aac",
+        "-b:a", "128k",
 
-    # Audio
-    "-c:a", "aac",
-    "-b:a", "128k",
-
-    "-f", "flv",
-    f"{RTMP_URL}/{STREAM_KEY}"
-]
+        "-f", "flv",
+        f"{RTMP_URL}/{STREAM_KEY}"
+    ]
 
     try:
         stream_process = await asyncio.create_subprocess_exec(
@@ -195,7 +192,6 @@ command = [
 
         if stream_process.returncode is not None:
             stream_process = None
-
             await update.message.reply_text(
                 "❌ FFmpeg start failed. Video codec check karo."
             )
@@ -204,6 +200,12 @@ command = [
                 "✅ YouTube Live Started!\n"
                 "🔁 Video looping enabled."
             )
+
+    except Exception:
+        logger.exception("FFmpeg error")
+        await update.message.reply_text(
+            "❌ Streaming failed."
+        )
 
     except Exception:
         logger.exception("FFmpeg error")
