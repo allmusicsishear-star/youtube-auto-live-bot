@@ -157,23 +157,20 @@ async def live_on(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "🔴 Starting YouTube Live..."
     )
 
-    command = [
+        command = [
         "ffmpeg",
         "-hide_banner",
         "-loglevel", "error",
         "-nostdin",
+
         "-re",
         "-stream_loop", "-1",
         "-i", str(VIDEO_PATH),
 
-        "-c:v", "libx264",
-        "-preset", "ultrafast",
-        "-b:v", "6000k",
-        "-maxrate", "6000k",
-        "-bufsize", "12000k",
-        "-pix_fmt", "yuv420p",
-        "-g", "60",
+        # Original video bitrate preserve
+        "-c:v", "copy",
 
+        # Audio encoding
         "-c:a", "aac",
         "-b:a", "128k",
 
